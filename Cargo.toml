@@ -1,0 +1,12 @@
+[package]
+name = "mini-git"
+version = "0.1.0"
+edition = "2024"
+description = "A minimal Git implementation in Rust — content-addressable storage, commits, branching, diffing, and merge"
+
+[dependencies]
+sha1 = "0.10"
+flate2 = "1.0"
+clap = { version = "4", features = ["derive"] }
+hex = "0.4"
+chrono = "0.4"
