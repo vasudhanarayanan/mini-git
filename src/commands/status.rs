@@ -2,8 +2,8 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-use crate::objects::{Blob, Object, ObjectStore};
 use crate::index::Index;
+use crate::objects::{Blob, Object, ObjectStore};
 use crate::refs::Refs;
 
 pub fn run(repo_path: &Path, git_dir: &Path) -> Result<(), String> {
@@ -55,20 +55,18 @@ pub fn run(repo_path: &Path, git_dir: &Path) -> Result<(), String> {
 
     // Check staged vs last commit
     if let Some(head_hash) = refs.resolve_head()? {
-        if let Ok(Object::Commit(commit)) = store.read_object(&head_hash) {
-            if let Ok(Object::Tree(tree)) = store.read_object(&commit.tree_hash) {
-                let committed: BTreeSet<String> = tree.entries.iter()
-                    .map(|e| e.name.clone())
-                    .collect();
+        if let Ok(Object::Commit(commit)) = store.read_object(&head_hash)
+            && let Ok(Object::Tree(tree)) = store.read_object(&commit.tree_hash)
+        {
+            let committed: BTreeSet<String> = tree.entries.iter().map(|e| e.name.clone()).collect();
 
-                for (path, entry) in &index.entries {
-                    if !committed.contains(path) {
-                        staged_new.push(path.clone());
-                    } else {
-                        let tree_entry = tree.entries.iter().find(|e| e.name == *path).unwrap();
-                        if tree_entry.hash != entry.hash {
-                            staged_modified.push(path.clone());
-                        }
+            for (path, entry) in &index.entries {
+                if !committed.contains(path) {
+                    staged_new.push(path.clone());
+                } else {
+                    let tree_entry = tree.entries.iter().find(|e| e.name == *path).unwrap();
+                    if tree_entry.hash != entry.hash {
+                        staged_modified.push(path.clone());
                     }
                 }
             }
@@ -110,8 +108,12 @@ pub fn run(repo_path: &Path, git_dir: &Path) -> Result<(), String> {
         println!();
     }
 
-    if staged_new.is_empty() && staged_modified.is_empty() && not_staged.is_empty()
-        && untracked.is_empty() && deleted.is_empty() {
+    if staged_new.is_empty()
+        && staged_modified.is_empty()
+        && not_staged.is_empty()
+        && untracked.is_empty()
+        && deleted.is_empty()
+    {
         println!("nothing to commit, working tree clean");
     }
 
@@ -119,8 +121,7 @@ pub fn run(repo_path: &Path, git_dir: &Path) -> Result<(), String> {
 }
 
 fn collect_files(root: &Path, dir: &Path, files: &mut BTreeSet<String>) -> Result<(), String> {
-    let entries = fs::read_dir(dir)
-        .map_err(|e| format!("failed to read directory: {}", e))?;
+    let entries = fs::read_dir(dir).map_err(|e| format!("failed to read directory: {}", e))?;
 
     for entry in entries {
         let entry = entry.map_err(|e| format!("dir entry error: {}", e))?;
@@ -134,7 +135,8 @@ fn collect_files(root: &Path, dir: &Path, files: &mut BTreeSet<String>) -> Resul
         if path.is_dir() {
             collect_files(root, &path, files)?;
         } else {
-            let relative = path.strip_prefix(root)
+            let relative = path
+                .strip_prefix(root)
                 .map_err(|_| "path error")?
                 .to_string_lossy()
                 .to_string();

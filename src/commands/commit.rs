@@ -2,8 +2,8 @@ use std::path::Path;
 
 use chrono::Utc;
 
-use crate::objects::{Object, Tree, TreeEntry, Commit as CommitObj, ObjectStore};
 use crate::index::Index;
+use crate::objects::{Commit as CommitObj, Object, ObjectStore, Tree, TreeEntry};
 use crate::refs::Refs;
 
 pub fn run(git_dir: &Path, message: &str, author: Option<&str>) -> Result<(), String> {
@@ -16,7 +16,9 @@ pub fn run(git_dir: &Path, message: &str, author: Option<&str>) -> Result<(), St
     }
 
     // Build tree from index
-    let tree_entries: Vec<TreeEntry> = index.entries.values()
+    let tree_entries: Vec<TreeEntry> = index
+        .entries
+        .values()
         .map(|e| TreeEntry {
             mode: e.mode.clone(),
             name: e.path.clone(),

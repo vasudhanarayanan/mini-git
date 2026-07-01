@@ -1,15 +1,9 @@
-mod commands;
-mod diff;
-mod index;
-mod merge;
-mod objects;
-mod refs;
-
 use std::env;
 use std::path::PathBuf;
 use std::process;
 
 use clap::{Parser, Subcommand};
+use mini_git::commands;
 
 #[derive(Parser)]
 #[command(name = "mini-git", about = "A minimal Git implementation in Rust")]

@@ -1,12 +1,12 @@
 pub mod blob;
-pub mod tree;
 pub mod commit;
 pub mod store;
+pub mod tree;
 
 pub use blob::Blob;
-pub use tree::{Tree, TreeEntry};
 pub use commit::Commit;
 pub use store::ObjectStore;
+pub use tree::{Tree, TreeEntry};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Object {

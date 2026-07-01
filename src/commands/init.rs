@@ -16,6 +16,9 @@ pub fn run(path: &Path) -> Result<(), String> {
     fs::write(git_dir.join("HEAD"), "ref: refs/heads/main\n")
         .map_err(|e| format!("failed to write HEAD: {}", e))?;
 
-    println!("Initialized empty mini-git repository in {}", git_dir.display());
+    println!(
+        "Initialized empty mini-git repository in {}",
+        git_dir.display()
+    );
     Ok(())
 }
