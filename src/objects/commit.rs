@@ -18,7 +18,7 @@ impl Commit {
     ) -> Self {
         Self {
             tree_hash,
-            parent_hashes: parent_hashes,
+            parent_hashes,
             committer: author.clone(),
             author,
             message,
@@ -39,15 +39,16 @@ impl Commit {
     }
 
     pub fn deserialize(data: &[u8]) -> Result<Self, String> {
-        let text = String::from_utf8(data.to_vec())
-            .map_err(|e| format!("invalid commit: {}", e))?;
+        let text =
+            String::from_utf8(data.to_vec()).map_err(|e| format!("invalid commit: {}", e))?;
 
         let mut tree_hash = String::new();
         let mut parent_hashes = Vec::new();
         let mut author = String::new();
         let mut committer = String::new();
 
-        let (headers, message) = text.split_once("\n\n")
+        let (headers, message) = text
+            .split_once("\n\n")
             .ok_or("invalid commit: no message separator")?;
 
         for line in headers.lines() {
@@ -87,5 +88,72 @@ impl fmt::Display for Commit {
         writeln!(f)?;
         write!(f, "{}", self.message)?;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn new_defaults_committer_to_author() {
+        let c = Commit::new(
+            "tree_hash".into(),
+            vec![],
+            "Ada <ada@example.com>".into(),
+            "msg".into(),
+        );
+        assert_eq!(c.author, c.committer);
+    }
+
+    #[test]
+    fn root_commit_roundtrips() {
+        let c = Commit::new(
+            "0123456789012345678901234567890123456789".into(),
+            vec![],
+            "Ada <ada@example.com> 100 +0000".into(),
+            "initial".into(),
+        );
+        let parsed = Commit::deserialize(&c.serialize()).unwrap();
+        assert_eq!(parsed, c);
+        assert!(parsed.parent_hashes.is_empty());
+    }
+
+    #[test]
+    fn merge_commit_with_two_parents_roundtrips() {
+        let c = Commit::new(
+            "0123456789012345678901234567890123456789".into(),
+            vec!["a".repeat(40), "b".repeat(40)],
+            "Ada <ada@example.com> 100 +0000".into(),
+            "Merge branch 'feature'".into(),
+        );
+        let parsed = Commit::deserialize(&c.serialize()).unwrap();
+        assert_eq!(parsed.parent_hashes.len(), 2);
+        assert_eq!(parsed, c);
+    }
+
+    #[test]
+    fn multiline_message_is_preserved() {
+        let c = Commit::new(
+            "0123456789012345678901234567890123456789".into(),
+            vec![],
+            "Ada <ada@example.com> 100 +0000".into(),
+            "summary\n\nbody paragraph\nwith detail".into(),
+        );
+        let parsed = Commit::deserialize(&c.serialize()).unwrap();
+        assert_eq!(parsed.message, c.message);
+    }
+
+    #[test]
+    fn commit_without_tree_is_rejected() {
+        // Headers present but no "tree" line.
+        let data = b"author Ada <ada@example.com>\n\nmsg";
+        assert!(Commit::deserialize(data).is_err());
+    }
+
+    #[test]
+    fn commit_without_message_separator_is_rejected() {
+        let data = b"tree 0123456789012345678901234567890123456789\n";
+        assert!(Commit::deserialize(data).is_err());
     }
 }

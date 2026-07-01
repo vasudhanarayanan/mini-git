@@ -1,8 +1,8 @@
 use std::collections::BTreeMap;
 
-use crate::objects::{ObjectStore, Object, Tree, TreeEntry, Commit};
-use crate::refs::Refs;
 use crate::index::Index;
+use crate::objects::{Commit, Object, ObjectStore, Tree, TreeEntry};
+use crate::refs::Refs;
 
 pub enum MergeResult {
     FastForward(String),
@@ -17,10 +17,12 @@ pub fn merge(
     branch_name: &str,
     repo_path: &std::path::Path,
 ) -> Result<MergeResult, String> {
-    let current_hash = refs.resolve_head()?
+    let current_hash = refs
+        .resolve_head()?
         .ok_or("nothing to merge: HEAD has no commits")?;
     let target_ref = format!("refs/heads/{}", branch_name);
-    let target_hash = refs.resolve_ref(&target_ref)?
+    let target_hash = refs
+        .resolve_ref(&target_ref)?
         .ok_or(format!("branch '{}' not found", branch_name))?;
 
     if current_hash == target_hash {
@@ -51,7 +53,8 @@ pub fn merge(
     let target_tree = get_tree_entries(store, &target_commit.tree_hash)?;
 
     let all_paths: Vec<String> = {
-        let mut paths: Vec<String> = base_tree.keys()
+        let mut paths: Vec<String> = base_tree
+            .keys()
             .chain(current_tree.keys())
             .chain(target_tree.keys())
             .cloned()
@@ -111,7 +114,8 @@ pub fn merge(
     }
 
     // Build merged tree and commit
-    let tree_entries: Vec<TreeEntry> = merged_entries.iter()
+    let tree_entries: Vec<TreeEntry> = merged_entries
+        .iter()
         .map(|(path, (hash, mode))| TreeEntry {
             mode: mode.clone(),
             name: path.clone(),
@@ -138,7 +142,10 @@ fn read_commit(store: &ObjectStore, hash: &str) -> Result<Commit, String> {
     }
 }
 
-fn get_tree_entries(store: &ObjectStore, tree_hash: &str) -> Result<BTreeMap<String, String>, String> {
+fn get_tree_entries(
+    store: &ObjectStore,
+    tree_hash: &str,
+) -> Result<BTreeMap<String, String>, String> {
     let mut result = BTreeMap::new();
     match store.read_object(tree_hash)? {
         Object::Tree(tree) => {
@@ -151,7 +158,11 @@ fn get_tree_entries(store: &ObjectStore, tree_hash: &str) -> Result<BTreeMap<Str
     Ok(result)
 }
 
-fn find_merge_base(store: &ObjectStore, hash1: &str, hash2: &str) -> Result<Option<String>, String> {
+fn find_merge_base(
+    store: &ObjectStore,
+    hash1: &str,
+    hash2: &str,
+) -> Result<Option<String>, String> {
     // Collect all ancestors of hash1
     let mut ancestors1 = std::collections::HashSet::new();
     let mut queue = vec![hash1.to_string()];
