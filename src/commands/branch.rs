@@ -8,7 +8,8 @@ pub fn run(git_dir: &Path, name: Option<&str>) -> Result<(), String> {
     match name {
         Some(branch_name) => {
             // Create new branch
-            let head_hash = refs.resolve_head()?
+            let head_hash = refs
+                .resolve_head()?
                 .ok_or("cannot create branch: no commits yet")?;
             let ref_path = format!("refs/heads/{}", branch_name);
             refs.update_ref(&ref_path, &head_hash)?;

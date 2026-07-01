@@ -1,8 +1,8 @@
 use std::fs;
 use std::path::Path;
 
-use crate::objects::{Object, ObjectStore};
 use crate::index::Index;
+use crate::objects::{Object, ObjectStore};
 use crate::refs::Refs;
 
 pub fn run(repo_path: &Path, git_dir: &Path, target: &str) -> Result<(), String> {

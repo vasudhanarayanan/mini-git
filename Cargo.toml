@@ -3,6 +3,17 @@ name = "mini-git"
 version = "0.1.0"
 edition = "2024"
 description = "A minimal Git implementation in Rust — content-addressable storage, commits, branching, diffing, and merge"
+license = "MIT"
+repository = "https://github.com/vasudhanarayanan/mini-git"
+
+# The crate builds both a library (for tests and reuse) and the `mini-git` CLI.
+[lib]
+name = "mini_git"
+path = "src/lib.rs"
+
+[[bin]]
+name = "mini-git"
+path = "src/main.rs"
 
 [dependencies]
 sha1 = "0.10"
@@ -10,3 +21,6 @@ flate2 = "1.0"
 clap = { version = "4", features = ["derive"] }
 hex = "0.4"
 chrono = "0.4"
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,9 +1,9 @@
 use std::fs;
 use std::path::Path;
 
-use crate::objects::{Blob, Object, ObjectStore};
-use crate::index::Index;
 use crate::diff::format_diff;
+use crate::index::Index;
+use crate::objects::{Blob, Object, ObjectStore};
 
 pub fn run(repo_path: &Path, git_dir: &Path) -> Result<(), String> {
     let store = ObjectStore::new(git_dir);

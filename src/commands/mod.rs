@@ -1,10 +1,10 @@
-pub mod init;
 pub mod add;
-pub mod commit;
-pub mod log;
-pub mod status;
 pub mod branch;
-pub mod checkout;
-pub mod diff;
-pub mod merge;
 pub mod cat_file;
+pub mod checkout;
+pub mod commit;
+pub mod diff;
+pub mod init;
+pub mod log;
+pub mod merge;
+pub mod status;

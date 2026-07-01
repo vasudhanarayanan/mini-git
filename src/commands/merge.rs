@@ -2,12 +2,17 @@ use std::path::Path;
 
 use chrono::Utc;
 
-use crate::objects::{Object, Commit as CommitObj, ObjectStore};
 use crate::index::Index;
+use crate::merge::{MergeResult, merge as do_merge};
+use crate::objects::{Commit as CommitObj, Object, ObjectStore};
 use crate::refs::Refs;
-use crate::merge::{merge as do_merge, MergeResult};
 
-pub fn run(repo_path: &Path, git_dir: &Path, branch: &str, author: Option<&str>) -> Result<(), String> {
+pub fn run(
+    repo_path: &Path,
+    git_dir: &Path,
+    branch: &str,
+    author: Option<&str>,
+) -> Result<(), String> {
     let store = ObjectStore::new(git_dir);
     let refs = Refs::new(git_dir);
     let mut index = Index::load(git_dir)?;

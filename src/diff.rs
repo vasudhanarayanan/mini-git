@@ -1,4 +1,5 @@
-/// Myers diff algorithm — produces minimal edit script between two sequences.
+/// Produces a line-level edit script between two texts, using the longest
+/// common subsequence as the set of unchanged (context) lines.
 pub fn diff_lines(old: &str, new: &str) -> Vec<DiffLine> {
     let old_lines: Vec<&str> = old.lines().collect();
     let new_lines: Vec<&str> = new.lines().collect();
@@ -100,4 +101,100 @@ pub fn format_diff(path: &str, old_content: &str, new_content: &str) -> String {
         output.push_str(&format!("{}\n", line));
     }
     output
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn identical_input_is_all_context() {
+        let diff = diff_lines("a\nb\nc", "a\nb\nc");
+        assert_eq!(
+            diff,
+            vec![
+                DiffLine::Context("a".into()),
+                DiffLine::Context("b".into()),
+                DiffLine::Context("c".into()),
+            ]
+        );
+    }
+
+    #[test]
+    fn empty_to_nonempty_is_all_additions() {
+        let diff = diff_lines("", "x\ny");
+        assert_eq!(
+            diff,
+            vec![DiffLine::Added("x".into()), DiffLine::Added("y".into())]
+        );
+    }
+
+    #[test]
+    fn nonempty_to_empty_is_all_removals() {
+        let diff = diff_lines("x\ny", "");
+        assert_eq!(
+            diff,
+            vec![DiffLine::Removed("x".into()), DiffLine::Removed("y".into())]
+        );
+    }
+
+    #[test]
+    fn single_line_change_keeps_surrounding_context() {
+        // Middle line changes; first and last are preserved as context.
+        let diff = diff_lines("a\nb\nc", "a\nB\nc");
+        assert_eq!(
+            diff,
+            vec![
+                DiffLine::Context("a".into()),
+                DiffLine::Removed("b".into()),
+                DiffLine::Added("B".into()),
+                DiffLine::Context("c".into()),
+            ]
+        );
+    }
+
+    #[test]
+    fn insertion_in_middle() {
+        let diff = diff_lines("a\nc", "a\nb\nc");
+        assert_eq!(
+            diff,
+            vec![
+                DiffLine::Context("a".into()),
+                DiffLine::Added("b".into()),
+                DiffLine::Context("c".into()),
+            ]
+        );
+    }
+
+    #[test]
+    fn lcs_picks_longest_common_run() {
+        // The common subsequence between the two is [a, c]; only b/x differ.
+        let old = vec!["a", "b", "c"];
+        let new = vec!["a", "x", "c"];
+        assert_eq!(longest_common_subsequence(&old, &new), vec![(0, 0), (2, 2)]);
+    }
+
+    #[test]
+    fn lcs_of_disjoint_sequences_is_empty() {
+        let old = vec!["a", "b"];
+        let new = vec!["c", "d"];
+        assert!(longest_common_subsequence(&old, &new).is_empty());
+    }
+
+    #[test]
+    fn diff_line_display_uses_git_prefixes() {
+        assert_eq!(DiffLine::Context("x".into()).to_string(), " x");
+        assert_eq!(DiffLine::Added("x".into()).to_string(), "+x");
+        assert_eq!(DiffLine::Removed("x".into()).to_string(), "-x");
+    }
+
+    #[test]
+    fn format_diff_emits_header_and_body() {
+        let out = format_diff("file.txt", "a", "b");
+        assert!(out.contains("diff --mini-git a/file.txt b/file.txt"));
+        assert!(out.contains("--- a/file.txt"));
+        assert!(out.contains("+++ b/file.txt"));
+        assert!(out.contains("-a"));
+        assert!(out.contains("+b"));
+    }
 }

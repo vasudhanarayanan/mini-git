@@ -1,8 +1,8 @@
 use std::fs;
 use std::path::Path;
 
-use crate::objects::{Blob, Object, ObjectStore};
 use crate::index::Index;
+use crate::objects::{Blob, Object, ObjectStore};
 
 pub fn run(repo_path: &Path, git_dir: &Path, paths: &[String]) -> Result<(), String> {
     let store = ObjectStore::new(git_dir);
@@ -25,14 +25,20 @@ pub fn run(repo_path: &Path, git_dir: &Path, paths: &[String]) -> Result<(), Str
     Ok(())
 }
 
-fn add_file(store: &ObjectStore, index: &mut Index, repo_root: &Path, file_path: &Path) -> Result<(), String> {
+fn add_file(
+    store: &ObjectStore,
+    index: &mut Index,
+    repo_root: &Path,
+    file_path: &Path,
+) -> Result<(), String> {
     let content = fs::read(file_path)
         .map_err(|e| format!("failed to read '{}': {}", file_path.display(), e))?;
 
     let blob = Blob::new(content);
     let hash = store.write_object(&Object::Blob(blob))?;
 
-    let relative = file_path.strip_prefix(repo_root)
+    let relative = file_path
+        .strip_prefix(repo_root)
         .map_err(|_| "failed to compute relative path")?
         .to_string_lossy()
         .to_string();
@@ -41,9 +47,13 @@ fn add_file(store: &ObjectStore, index: &mut Index, repo_root: &Path, file_path:
     Ok(())
 }
 
-fn add_directory(store: &ObjectStore, index: &mut Index, repo_root: &Path, dir: &Path) -> Result<(), String> {
-    let entries = fs::read_dir(dir)
-        .map_err(|e| format!("failed to read directory: {}", e))?;
+fn add_directory(
+    store: &ObjectStore,
+    index: &mut Index,
+    repo_root: &Path,
+    dir: &Path,
+) -> Result<(), String> {
+    let entries = fs::read_dir(dir).map_err(|e| format!("failed to read directory: {}", e))?;
 
     for entry in entries {
         let entry = entry.map_err(|e| format!("dir entry error: {}", e))?;
